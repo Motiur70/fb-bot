@@ -1,0 +1,32 @@
+name: Manual FB Checker Bot
+
+on:
+  workflow_dispatch:  # ম্যানুয়াল চালানোর জন্য
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install Chrome
+      run: |
+        apt-get update
+        apt-get install -y chromium-browser chromium-chromedriver
+    
+    - name: Install dependencies
+      run: |
+        pip install --no-cache-dir -r requirements.txt
+    
+    - name: Run bot
+      env:
+        BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+      run: |
+        timeout 300 python main.py || true
